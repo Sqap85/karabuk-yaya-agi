@@ -14,13 +14,6 @@ aside{width:385px;padding:27px 28px 14px;overflow:auto;border-right:1px solid #c
 h1{margin:12px 0 2px}select{color:#097956;border:0;background:transparent;max-width:100%;border-bottom:2px dotted #8ebda9;border-radius:0;padding:0 8px 3px 0}
 p{margin:8px 0 14px}.hint,footer{color:var(--muted);font-size:13px}
 .hint{margin:17px 0 10px}
-#cards{display:grid;gap:8px}
-.card{border:1px solid var(--line);border-radius:13px;display:grid;grid-template-columns:auto 1fr auto;text-align:left;align-items:center;gap:3px 11px;padding:13px;background:white}
-.card:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
-.card span{grid-column:2/-1;color:var(--muted);font-size:13px}
-.card strong{font-size:17px}
-.card[aria-pressed=true],.card:hover{border-color:var(--c);box-shadow:inset 0 0 0 .6px var(--c);background:color-mix(in srgb,var(--c) 5%,white)}
-.detail{font-size:14px;margin:16px 0 21px;min-height:41px}
 section{border-top:1px solid var(--line);padding-top:18px;font-size:14px}
 section .eyebrow{color:#9d4a16}h2{font-size:20px;margin:6px 0 0}
 #zoom{background:#154c41;color:white;padding:10px 16px;font-weight:600;border-radius:9px}
@@ -54,12 +47,35 @@ h1,select{display:inline;font-size:21px}h1{margin-right:6px}.eyebrow{margin-bott
 #map .leaflet-tooltip{font-size:11px;padding:4px}
 .card{padding:10px}.detail{min-height:0}.card span{font-size:12px}
 }
-#ends{font-size:13px;line-height:1.65;margin:14px 0;color:#395a52}
-#parts{display:grid;gap:7px;margin-bottom:12px}
-#parts button{padding:9px 13px;border-radius:8px;background:#e5f2e8;color:#125239;text-align:left;font-weight:600}
-#parts button:hover{background:#cde7d6}
-.legend span:first-child i{background:#05623f;height:5px}
-.legend span:nth-child(2) i{border-top:4px solid #305fc5}
-h1{font-size:25px;margin-bottom:6px}select{font-size:21px}
-#tag{color:#447568}
-@media(max-width:760px){h1{display:block;font-size:20px;margin-top:5px}select{font-size:18px}#ends{margin:8px 0}.legend{font-size:10px}}
+aside{width:398px;padding:21px 24px}
+h1{font-size:27px}aside p,#result{font-size:14px}
+#tabs,#focus{display:flex;gap:4px;padding:4px;background:#eaf0ec;border-radius:10px}
+#tabs button,#focus button{flex:1;padding:8px 1px;border-radius:7px;font-weight:600;font-size:14px}
+#tabs [aria-pressed=true]{color:white;background:#154c41}
+#result{margin:11px 0;color:#426156}
+#focus button{padding:5px;font-size:13px}
+#focus [aria-pressed=true]{background:white;box-shadow:0 1px 4px #1f472d24}
+#stats{display:grid;margin:6px 0 14px;gap:3px}
+#stats div{display:grid;grid-template-columns:1fr auto;padding:6px 4px}
+#stats span{font-size:13px;grid-column:1/-1;color:#526a63}
+#parts{display:grid;gap:4px;margin-top:11px}
+#parts button{display:grid;grid-template-columns:27px auto 1fr;gap:8px;align-items:center;text-align:left;padding:5px 1px;font-size:13px}
+#parts button:hover{background:#eaf2eb}
+#parts b{color:var(--accent);border-left:3px solid;padding-left:6px}
+#parts span{color:#516760;text-align:right}
+#legend{flex-wrap:wrap;justify-content:center;gap:10px}
+#legend span i{width:14px;height:0;border-radius:0;border-top:4px solid;background:transparent}
+#legend span:nth-child(3) i{border-top-style:dashed}
+section{padding-top:12px}
+@media(max-width:760px){
+aside{width:100%;padding:16px}#legend{max-width:75%;gap:5px;font-size:10px;bottom:19px}
+#map .leaflet-tooltip{font-size:10px;padding:2px 4px}
+#map .leaflet-control-scale{margin:0 0 18px 5px}h1{font-size:24px}
+.mapbox{height:55dvh;min-height:395px}
+}
+@media(max-width:760px){
+#legend{right:0;bottom:0;max-width:none;width:100%;border-radius:0;padding:7px 1px;gap:8px}
+#legend span i{width:10px;margin-right:3px}
+#map .leaflet-bottom{bottom:31px}
+#map .leaflet-control-scale{margin-bottom:4px}
+}

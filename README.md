@@ -1,66 +1,77 @@
 # Karabük Yeşil Yaya Ağı
 
-**[Etkileşimli haritayı aç](https://sqap85.github.io/karabuk-yaya-agi/) · [Haritalı rapor (PDF)](belgeler/rapor.pdf) · [QGIS katmanları](veri/)**
+**[Etkileşimli plan](https://sqap85.github.io/karabuk-yaya-agi/) · [Haritalı rapor](belgeler/rapor.pdf) · [QGIS verileri](veri/)**
 
-Bir yerden diğerine giderken ne kadar yolu parkların **içinde** yürüyebiliriz? Karabük’te seçilen iki örnekte hem başlangıç hem varış noktası parkların dışındadır. Proje, yaya ulaşımı ve belediye planlaması için bir masa başı çalışmasıdır.
+Karabük Eğitim ve Araştırma Hastanesi çevresinden çarşıya giden biri, yolun hangi bölümlerinde bir parkın içinden yürüyebilir? Parkların arasında hangi sokaklar iyileştirilmeli? Bu CBS çalışması bir **kavramsal yaya ağı önerisidir**. Otogara giden kol, meydan çevresinde ana hattan ayrılır.
 
-Haritada **KBÜ çevresi** seçiliyken **En kısa yol** ile **İki parkın içinden** kartları arasında geçiş yapın. Koyu yeşil çizgiler park içindeki yaya yollarını, mavi çizgiler rotanın kalanını gösterir. Park adlarına basarak yakınlaşın. Beyaz işaretler park sınırı ile rotanın kesişimleridir. **Onur Park çevresi** seçeneğinde ikinci çıkış önerisini inceleyin.
+Haritada **Mevcut ağ** ve **Önerilen ağ** arasında geçin. Çarşıyı veya otogarı seçin. Plan listesindeki yedi kesime tıklayarak yakınlaşın. Katmanlar menüsünde **En kısa yollar** ile bugünkü ağ ve öneriyi üst üste görün.
 
-> Erişim, kampüs izinleri, yol geçişleri, kaldırım sürekliliği ve park kapıları yerinde doğrulanmadı. Ölçülen değer park içindeki yaya yolu uzunluğudur. Gölge, manzara, konfor ve güvenlik hakkında ölçüm yoktur.
+## Karabük için tasarım
 
-## Sonuçlar
+Onur Park ile Anneler Parkı sınırları arasındaki en kısa düz mesafe yaklaşık 529 m, Anneler Parkı ile Millet Bahçesi arasında 424 m. Parkların birbirinden uzaklığı nedeniyle planın önemli bir kısmı aradaki sokaklara ayrıldı.
 
-| Örnek | Seçenek | Toplam | Park içi | Pay |
-|---|---|---:|---:|---:|
-| KBÜ çevresi | En kısa | 608,5 m | 0 m | %0 |
-| KBÜ çevresi | İki parkın içinden | 687,5 m | 273,4 m | %39,8 |
-| Onur Park çevresi | En kısa | 275 m | 0 m | %0 |
-| Onur Park çevresi | P1 önerisiyle | 300,6 m | 58,1 m | %19,3 |
-
-**KBÜ çevresi.** Batıdaki yaya yolundan doğudaki servis yoluna 79 m ek yürüyüşle iki parktan geçilebiliyor. İki OSM poligonunun adı olmadığı için konumlarına göre Batı parkı (555822421) ve Doğu parkı (555822428) etiketleri kullanıldı. 100,7 ve 172,8 m olarak gösterilen kesimler yuvarlamadan önce toplanır. Parklar arasındaki kesimde harita ağı kuzeydeki bağlantıya yönelir.
-
-**Onur Park çevresi.** Hastane çevresinden Nilüfer Sokak’a mevcut ağdaki tercih hesabı da park içi geçiş üretmedi. Onur Park’ın tek uçlu 13906592468 düğümünden 6446159319 düğümüne 10,3 m uzunluğunda **varsayımsal** bir kenar eklendi. Amaç parktan çıkıp yolculuğa devam edebilmektir. Yeni seçenek 25,6 m daha uzun. Sokakta geçiş zaten varsa veri düzeltilebilir. Önce kot, duvar, mülkiyet ve taşıt etkileşimi incelenmelidir.
-
-## Veri ve yöntem
-
-1. [Overpass sorgusuyla](analiz/karabuk.ql) 01.01.2027 tarihli OSM kesiti alındı. Merkezde iki ucu bağlı park geçişi sınırlı olduğundan KBÜ çevresi ikinci inceleme alanına dahil edildi. [Süzgeç](analiz/suz.py) park, yol, erişim ve düğüm verilerini saklar.
-2. PyProj ile WGS 84 boylam/enlemden (EPSG:4326) UTM 36N (EPSG:32636) sistemine geçildi. Metre hesabı bu sistemdedir. Leaflet gösterimi EPSG:3857 kullanır.
-3. NetworkX yönsüz grafında ardışık düğümler bağlandı. Ortak düğüm olmadan kesişen sokaklar birleştirilmedi. Etiketli erişim kısıtları, engeller, sıfır uzunluklar, alan yolları ve seçilen türlerin dışı elendi. Ağda sokak eksenleri, servis yolları ve merdivenler olabilir. Araç tek yönleri yayaya uygulanmadı.
-4. Erişim engeli görülmeyen kapalı park poligonları birleştirildi. Shapely ile yaya yolu, yaya caddesi ve patika (footway, pedestrian, path) çizgilerinin park içinde kalan uzunluğu ölçüldü. Sınır boyunca giden parçalar ve P1 önerisi bu hesaba katılmadı.
-5. Dijkstra önce uzunluğu, sonra tercih maliyetini en aza indirir. L kenar boyu ve P park içi yaya uzunluğu ise maliyet **L − 0,65 × P**. Böylece iç kısımda 1 m, seçimde 0,35 birim sayılır. Bu deneysel katsayı sıfıra indirildiğinde en kısa yol hesabına dönülür. Park payı = 100 × toplam P / toplam L. Gösterilen uzunluklar geometriktir.
-6. Uç noktalar ve katsayılar örnek amaçlı seçildi. Her rota için döngüsüzlük, uçların dışarıda olması, park sınırında farklı giriş ve çıkışlar, kenar toplamı ve çizgi-poligon kesişim uzunluğu denetlendi. P1 yalnızca ağın kopyasında yer alır. Kontroller saha doğrulaması sağlamaz.
-
-## Veri şeması ve uygulama
-
-Dosya tabanlı vektör veri kullanıldı. Ayrı bir veritabanı veya uygulama sunucusu gerekmez. İki sabit yolculuk için sonuçlar Python ile önceden hesaplanır. Leaflet ve JavaScript yerel katmanları gösterir. Büyük, canlı veya çok kullanıcılı bir ağda PostGIS ve sunucu taraflı yönlendirme değerlendirilebilir.
-
-| Dosya | Geometri | Temel alanlar |
+| Kesim | Plan kararı | Uygulama öncesi kontrol |
 |---|---|---|
-| osm.json | düğüm ve yol kayıtları | id, lon, lat, nodes, tags |
-| parklar.geojson | poligon | osm_id, ad, alan_m2 |
-| yollar.geojson | çizgi | osm_id, ad, sinif, aday, yaya |
-| odaklar.geojson | nokta | dugum, hedef, rol, ad |
-| park_ici.geojson | çizgi | hedef, tur, park_id, ad, metre |
-| gecisler.geojson | nokta | hedef, tur, park_id, rol, sira_m |
-| oneri.geojson | çizgi | kod, bas, son, uzunluk_m, ag_m, durum |
-| rotalar.geojson | çizgi | hedef, tur, bas, son, uzunluk_m, park_m, oran, park_sayisi, fark_m, p1 |
+| P1 · Onur Park | Park yolunun ucunu 10,3 m bağlantıyla Nilüfer Sokak’a açmak | Mevcut geçiş varsa kaydı düzeltmek. Duvar, kot ve taşıt geçişini incelemek |
+| Y1 · Fatih Caddesi ve Çağlayan Sokak | 770,7 m boyunca uygun kesimlerde gölge ağaçları, kesintisiz kaldırım ve dinlenme noktaları | Kaldırım genişliği, geçitler, görüş mesafesi ve altyapı |
+| P2 · Anneler Parkı | Çağlayan Sokak’tan girip güneydeki yaya yoluna çıkan 90,7 m hat | Oyun alanları, ağaç kökleri, kapı ve mülkiyet |
+| Y2 · Göktürkler ve Necatibey | 404,3 m boyunca gölge ve aydınlatma sürekliliği | Ağaç envanteri, gece kullanımı ve daralan kaldırımlar |
+| E · Çamlık Caddesi çevresi | 77,5 m merdivenli kesimde basamaksız çözüm araştırmak | Kot, eğim ve uygun alan ölçümü |
+| Y3 · Meydan yaklaşımı | 124,4 m kesimde gölge, dinlenme ve çarşı / otogar yönlendirmesi | Yaya hareketleri ve yol geçişleri |
+| P3 · Millet Bahçesi | Batıdan otogar çevresine 582,5 m park geçişi tasarlamak | Güncel uygulama projesi, kapılar, işletme saatleri ve terminale son bağlantı |
 
-Yollar katmanı pilot çevresindeki çizgileri içerir. Hesaplama tüm kesitteki uygun kenarları kullanır. Düğüm ve yol kimlikleri ayrı OSM kimlik alanlarıdır.
+**Öncelik.** Önce P1 ve P2 geçişleri, Y1 kaldırım sürekliliği ve merdiven alternatifi sahada değerlendirilmeli. Y1–Y3 toplam 1.299,4 m inceleme koridorudur. Dikime uygun uzunluk saha ölçümüyle belirlenebilir. Hatlar bu kesimleri ortak kullanır.
+
+## Uluslararası örneklerin uyarlanması
+
+- [Singapur, Jurong West Park Connector](https://pcn.nparks.gov.sg/explore-park-connectors/jurong-west-pc/) konutları parka ve toplu taşıma duraklarına bağlar. Buradan gündelik yolculuklara hizmet etme fikrini aldık. Hastane ve çarşıya otogar kolu eklendi.
+- [Barselona Belediyesi, Eixample yeşil sokakları](https://ajuntament.barcelona.cat/urbanisme-accio-climatica-mobilitat-pla-barris-serveis-urbans/en/news/on-18-november-mobility-changes-will-be-introduced-in-the-four-new-green-hubs-and-squares-in-the-eixample-district-1225945) sokaklarda bitki örtüsü, oturma, ışıklandırma ve yaya hareketini birlikte ele alıyor. Bu yaklaşım Y1–Y3 boyunca yerinde incelenecek tasarım bileşenlerini belirledi.
+- [Paris Belediyesi, Coulée verte René-Dumont](https://www.paris.fr/lieux/coulee-verte-rene-dumont-1772) birden fazla bahçeyi devamlı bir yürüyüş hattında buluşturuyor. Karabük’te Onur Park ve Anneler Parkı için iki yönlü geçişler önerildi.
+- [Karabük Belediyesi, Millet Bahçesi ve Kent Meydanı](https://www.karabuk.bel.tr/proje.asp?id=411) yerel proje bağlamını açıklıyor. P3’ü değerlendirmek için belediyenin güncel uygulama planı gereklidir.
+
+## Aynı uç noktalarla karşılaştırma
+
+| Hastane çevresinden | Mevcut ağda en kısa | Önerilen | Fark | Öneride park içi |
+|---|---:|---:|---:|---:|
+| Çarşı · Kemal Güneş Caddesi | 1.699,1 m | 1.956,1 m | +257 m | 136,5 m (%7,0) |
+| Otogar çevresi · Ergenekon Caddesi | 1.541,1 m | 2.335,0 m | +794 m | 691,3 m (%29,6) |
+
+En kısa iki yolun seçili üç parkta ölçülen park içi yaya mesafesi sıfırdır. Park içinde yürümenin bir mesafe bedeli var. Özellikle otogara yetişmek isteyenler için doğrudan hat avantajlıdır. P3 ayrıca meydan çevresinden otogara yürüyenler için değerlendirilebilir. Sayılar tam hassasiyetle hesaplanıp yuvarlandı.
+
+**Kısıtlar.** Saha gözlemi yapılmadı. Noktalar bina kapıları yerine çevredeki yol düğümleridir. Sokak eksenleri kaldırım varlığını göstermez. Hatlar yön tarifi olarak kullanılmamalı. Eğim, mülkiyet, güvenlik, erişim hakkı, gölge ve konfor doğrulanmadı. Ağaçlandırma önerilerini izlemek için belediye aynı mevsimde taç örtüsü ve gölge verisini toplayıp Y1–Y3 kesimleriyle kesiştirebilir. Örtü kaybı gözlenen yerler bakım önceliği alabilir.
+
+## Tekrarlanabilir analiz
+
+1. OpenStreetMap verisi 01.01.2027 tarihinde Overpass ile alındı. [Yol ve park sorgusu](analiz/karabuk.ql) daha geniş ağ kesitini, [engel sorgusu](analiz/engel.ql) merkezdeki seçili yapıları kapsar. İlgili dönüştürücüler [suz.py](analiz/suz.py) ve [engeller.py](analiz/engeller.py) dosyalarıdır.
+2. PyProj ile WGS 84 (EPSG:4326) boylam/enlem verisi UTM 36N (EPSG:32636) sistemine çevrildi. Tüm uzunluklar yatay metredir. Sonuçlar GeoJSON için WGS 84’e döndürüldü. Leaflet gösterim sistemi EPSG:3857.
+3. NetworkX yönsüz grafında ardışık OSM düğümleri bağlandı. Kısıtlı yollar, engel etiketleri, alan yolları ve sıfır uzunluklu kenarlar süzüldü. Araç tek yönleri yayaya uygulanmadı. Merdivenler ilk hesapta dahil. Çizgiler ortak düğümleri yoksa bağlanmadı.
+4. Dijkstra önce iki hedefe en kısa yolları hesapladı. Öneride park uçları ara durak olarak seçildi ve araları mevcut ağdaki en kısa kesimlerle birleştirildi. P1–P3 [uret.py](analiz/uret.py) içinde elle çizilen önerilerdir. Bunlar otomatik olarak en iyi bulunduğu iddia edilen çözümler değildir.
+5. Park poligonları ile rota çizgileri kesiştirildi. Seçilen park içinde kayıtlı yaya çizgileri ve önerilen geçişler ölçüldü. Park payı = 100 × park içi uzunluk / toplam uzunluk. Y1–Y3 bu paya eklenmez.
+6. Kontroller uç noktaları, geometrileri, parça toplamını, giriş-çıkış ayrımını ve döngüleri kapsar. P1–P3 için sorguda dönen bina, bariyer, su ve demiryolu geometrileriyle kesişim bulunmadı. Sorgu yalnız OSM way kayıtlarını kullanır. Veri boşlukları olabilir. Merdivenler kapatılınca Anneler Parkı güneyinden yol ayrımına ağ mesafesi yaklaşık 606 m’den 1.125 m’ye çıkar. Kalan yolun engelsiz olduğu doğrulanmadı.
+
+## Şema ve dosyalar
+
+| Vektör katmanı | Geometri | Temel alanlar |
+|---|---|---|
+| parklar | poligon | osm_id, ad, alan_m2 |
+| yollar | çizgi | osm_id, ad, sinif, aday, yaya |
+| odaklar | nokta | dugum, ad |
+| kesimler | çizgi | kod, bas, son, tur, ad, uzunluk_m |
+| oneri | çizgi | kod, durum, cakisma |
+| rotalar | çizgi | hedef, tur, bas, son, kesimler, uzunluk_m, fark_m, park_m, oran |
+| park_ici | çizgi | hedef, tur, park_id, metre |
+| gecisler | nokta | hedef, tur, park_id, rol, sira_m |
+| engeller | çizgi ve poligon | osm_id, sinif |
 
 ```text
-Park.osm_id ← Park_ici.park_id       Odak.dugum ← Rota.bas / son
-Düğüm.id ← Yol.nodes[]           Düğüm.id ← Öneri.bas / son
-
-Overpass → süzme → osm.json → UTM → park kesişimi + yol ağı
-                                       ↓
-                          Dijkstra → mevcut / yeşil / P1
-                                       ↓
-                     GeoJSON → QGIS    +    katmanlar.js → Leaflet
+Park.osm_id ← Park_ici.park_id      Rota.(hedef,tur) ← Park_ici.(hedef,tur)
+Odak.dugum ← Rota.bas / son         Kesim.kod ← Öneri.kod
+Overpass → Python → UTM ve yol ağı → mevcut / taslak → kesişim ve kontrol
+                                        ↓
+                         GeoJSON → QGIS   +   katmanlar.js → Leaflet
 ```
 
-## Yeniden üretim ve QGIS
-
-İndirilen klasörde index.html dosyası tarayıcıda doğrudan açılır. Python yalnızca sonuçları yeniden üretmek için gerekir. Python 3.14 ile çalıştırıldı.
+Web sayfası yerel veriyle de açılır. Küçük ve sabit bir kesit için ayrı sunucu veya PostGIS gerekmiyor. Analizi Python 3.14 ile tekrarlamak için proje klasöründe çalıştırın.
 
 ```sh
 python3 -m venv .venv
@@ -68,22 +79,10 @@ python3 -m venv .venv
 .venv/bin/python analiz/uret.py
 ```
 
-Haritalı PDF için ayrıca matplotlib ve reportlab kurup `analiz/rapor.py` çalıştırın. PDF ve bu metindeki yorumlar arşivlenmiş kesite aittir. Yeni veri kullanılırsa düğüm kimlikleri, katsayılar ve bulgu metinleri yeniden kontrol edilmelidir.
+PDF için ayrıca matplotlib ve reportlab kurup analiz/rapor.py dosyasını çalıştırın. Metinler, duraklar ve etiketler arşivlenmiş veri kesitine aittir.
 
-1. QGIS’te veri klasöründeki yedi GeoJSON dosyasını açın. Proje sistemini EPSG:32636 seçin.
-2. Parklar ve rotalar katmanlarını EPSG:32636 ile **Farklı Kaydet** üzerinden yeniden projelendirin.
-3. Rotalarda `"hedef" = 'kampus' AND "tur" = 'yesil'` filtresini kullanın. Kesişim aracıyla rota çizgisini park poligonlarıyla kesin. Parçaların `length($geometry)` toplamını tam rota uzunluğuna bölüp 100 ile çarpın. Bu örnekte kesişen parçalar yaya yollarındadır.
-4. Parkları açık yeşil, park_ici katmanını koyu yeşil ve oneri katmanını kesikli turuncu gösterin. Giriş ve çıkışları gecisler katmanından inceleyin.
-
-## Yönetim senaryosu ve örnekler
-
-Belediye aynı mevsime ait yıllık ağaç taç örtüsü ve park sınırlarını karşılaştırarak yeşil kaybını park içi ve dışı yol kesimleriyle kesiştirebilir. Saha kontrolünden sonra gölge kaybı yüksek sokaklarda bakım ve dikim önceliği belirlenebilir. Bu senaryo için zaman serisi toplanmadı.
-
-- [Singapur NParks, Park Connector Network](https://pcn.nparks.gov.sg/recreational-connectivity/aboutrecreationalconnectivity/) parklar arası bağlantı fikrine örnektir.
-- [Transport for London, Green Chain Walk](https://tfl.gov.uk/help-with-travel/ways-to-travel/green-chain-walk) yürüyüş ağını bölümler üzerinden sunar. Burada iki kısa yolculuk ayrı incelendi.
-- [Shenzhen yeşil yol ağı araştırması](https://research.polyu.edu.hk/en/publications/where-do-networks-really-work-the-effects-of-the-shenzhen-greenwa/) yeşil yolların çevredeki sokak ağıyla birlikte değerlendirilmesine dayanak sağlar.
-
+**QGIS kontrolü.** Veri klasöründeki GeoJSON katmanlarını açın. Projeyi EPSG:32636 yapın. Parklar ve rotaları EPSG:32636 ile farklı kaydedin. Rotaları `"hedef" = 'carsi' AND "tur" = 'plan'` ile süzün. Parkları `"osm_id" IN (1442083300,1493860048,375674482)` ile seçin. Kesişim aracında bu parklar ile planı kesin. Parçalardaki yaya kesimlerinin `length($geometry)` toplamını park_ici ile karşılaştırın. Önerileri kesikli turuncu ve yeşillendirme kesimlerini yeşil gösterin.
 
 ## Kaynak ve lisans
 
-Harita verileri ve türetilen veri katmanları © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Leaflet 1.9.4 [BSD-2-Clause lisansı](vendor/LICENSE) ile dağıtılır.
+Harita verileri ve türetilen katmanlar © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Leaflet 1.9.4 [BSD-2-Clause](vendor/LICENSE) ile dağıtılır.

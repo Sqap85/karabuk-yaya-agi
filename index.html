@@ -7,37 +7,38 @@
 <script defer src="vendor/dist/leaflet.js"></script><script defer src="katmanlar.js"></script><script defer src="harita.js"></script>
 </head>
 <body>
-<header><div class="logo"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#d4f493"/><path d="M11 28c-3-11 3-17 19-19 0 14-6 21-15 19m-6 4 14-15" stroke="#14463c" stroke-width="2.4" stroke-linecap="round"/></svg><div>Yeşil Yaya Ağı<small>KARABÜK &nbsp; / &nbsp; YAYA ROTALARI</small></div></div>
-<nav><button id="info">Yöntem</button><a href="https://github.com/Sqap85/karabuk-yaya-agi" target="_blank" rel="noopener">GitHub ↗</a></nav></header>
+<header><div class="logo"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#d4f493"/><path d="M11 28c-3-11 3-17 19-19 0 14-6 21-15 19m-6 4 14-15" stroke="#14463c" stroke-width="2.4" stroke-linecap="round"/></svg><div>Yeşil Yaya Ağı<small>KARABÜK &nbsp; / &nbsp; KENT MERKEZİ</small></div></div>
+<nav><button id="info">Örnekler</button><a href="https://github.com/Sqap85/karabuk-yaya-agi" target="_blank" rel="noopener">GitHub ↗</a></nav></header>
 <main>
 <aside>
-<div class="eyebrow">KARABÜK &nbsp; / &nbsp; İKİ ÖRNEK YÜRÜYÜŞ</div>
-<h1>Park içinden yürüyüş</h1>
-<label for="target" class="sr">Yürüyüş bölgesi</label>
-<select id="target"><option value="kampus">KBÜ çevresi</option><option value="onur">Onur Park çevresi</option></select>
-<p id="ends"></p>
-<div id="cards"></div>
-<p class="detail" id="result" aria-live="polite"></p>
-<section><div class="eyebrow" id="tag"></div><h2 id="title"></h2>
-<p id="gap"></p><div id="parts"></div><button id="zoom">P1 bağlantısını incele &nbsp; ⌖</button></section>
-<footer>Planlama çalışmasıdır. Park girişleri, kampüs erişimi, gölge ve güvenlik sahada doğrulanmadı.</footer>
+<div class="eyebrow">KARABÜK &nbsp; / &nbsp; KAVRAMSAL PLAN</div>
+<h1>Hastaneden çarşıya</h1>
+<p>İki parkın içinden geçip aradaki sokakları ağaçlandırarak çarşıya ulaşmak ve Millet Bahçesi üzerinden otogara bağlanmak.</p>
+<div id="tabs"><button id="mevcut">Mevcut ağ</button><button id="plan">Önerilen ağ</button></div>
+<div id="result" aria-live="polite"></div>
+<div id="focus"><button data-route="all">İki hat</button><button data-route="carsi">Çarşı</button><button data-route="otogar">Otogar</button></div>
+<div id="stats"></div>
+<section><div class="eyebrow">PLAN ÖNERİLERİ &nbsp; / &nbsp; HARİTADA İNCELE</div><div id="parts"></div></section>
+<footer>Saha doğrulaması yapılmadı. Çizimler planlama önerisidir. <a href="belgeler/rapor.pdf">Haritalı rapor ↗</a></footer>
 </aside>
 <div class="mapbox">
-<div id="map" aria-label="Karabük parkları ve seçilen rota"></div>
-<div class="tools"><button id="fit">Tüm rota</button><details open id="layers"><summary>Katmanlar</summary>
+<div id="map" aria-label="Hastane, çarşı ve otogar arasındaki yeşil yaya ağı önerisi"></div>
+<div class="tools"><button id="fit">Tüm ağ</button><details id="layers"><summary>Katmanlar</summary>
 <label><input type="checkbox" checked id="parks">Parklar</label>
-<label><input type="checkbox" checked id="zone">Giriş ve çıkış</label>
 <label><input type="checkbox" checked id="walk">Yaya yolları</label>
-<label><input type="checkbox" checked id="proposal">P1 önerisi</label>
+<label><input type="checkbox" checked id="build">Yapı ve engeller</label>
+<label><input type="checkbox" id="compare">En kısa yollar</label>
 </details></div>
-<div class="legend"><span><i></i>Park içi</span><span><i></i>Diğer kesim</span><span id="p1legend"><i></i>Öneri</span></div>
+<div class="legend" id="legend"></div>
 </div>
 </main>
 <dialog id="modal"><form method="dialog"><button aria-label="Kapat">×</button></form>
-<h2>Rotalar nasıl hesaplandı?</h2>
-<p>Her örnekte A ve B parkların dışındadır. Aynı iki nokta arasında en kısa yürüyüş ile park içini tercih eden seçeneği karşılaştırıyoruz.</p>
-<p><b>Park içi mesafe</b> yalnızca park sınırı içinde kalan yaya yolu ve patika parçalarının toplamıdır. Beyaz noktalar rota ile park sınırının kesişimlerini gösterir. Bunlar doğrulanmış kapılar değildir.</p>
-<p><b>Rota seçimi.</b> Dijkstra algoritması önce metreyi, sonra park içindeki her metreyi 0,35 sayan tercih maliyetini en aza indirir. Kartlarda gerçek geometrik uzunluklar gösterilir.</p>
-<p><b>KBÜ çevresi</b> kayıtlı yolları kullanır. Batı ve Doğu parkı, isimsiz iki alan için konum etiketleridir. <b>Onur Park</b> örneğinde turuncu P1 çıkışı varsayımsaldır. Erişim, eğim, ağaç örtüsü ve çevre kalitesi yerinde araştırılmalıdır.</p>
-<p id="source"></p><a href="belgeler/rapor.pdf">Haritalı raporu aç (PDF)</a></dialog>
+<h2>Üç kentten alınan fikirler</h2>
+<p><a href="https://pcn.nparks.gov.sg/explore-park-connectors/jurong-west-pc/" target="_blank" rel="noopener">Singapur · Jurong West</a> parkı, konutları ve ulaşım duraklarını birleştiriyor. Karabük için hastane ve çarşı hattına otogar kolu ekledik.</p>
+<p><a href="https://ajuntament.barcelona.cat/urbanisme-accio-climatica-mobilitat-pla-barris-serveis-urbans/en/news/on-18-november-mobility-changes-will-be-introduced-in-the-four-new-green-hubs-and-squares-in-the-eixample-district-1225945" target="_blank" rel="noopener">Barselona · Eixample</a> sokak ve meydanlarda yeşile, aydınlatmaya ve oturma alanlarına yer açıyor. Fatih Caddesi ve Çağlayan Sokak’ta kaldırım, gölge ve geçitleri birlikte ele aldık.</p>
+<p><a href="https://www.paris.fr/lieux/coulee-verte-rene-dumont-1772" target="_blank" rel="noopener">Paris · Coulée verte</a> birbirinden ayrı bahçeler arasında yürüyüş sürekliliği kuruyor. Bu fikri Anneler Parkı’nın iki ucunu yaya yoluyla bağlama önerisine uyarladık.</p>
+<h2>Nasıl karşılaştırdık?</h2>
+<p>Mevcut yol ağında Dijkstra ile en kısa mesafeleri hesapladık. Öneride seçilen park geçişlerini mevcut sokaklarla birleştirdik. Yalnız park poligonu içinde kalan yaya kesimlerini park içi mesafeye kattık.</p>
+<p>Başlangıç ve bitişler çevredeki yol düğümleridir. Girişler, kaldırım genişliği, gölge, eğim ve geçiş hakkı yerinde doğrulanmalıdır. Harita yön tarifi vermez.</p>
+<p>01.01.2027 · © OpenStreetMap katkıcıları</p><a href="belgeler/rapor.pdf">Haritalı raporu aç (PDF)</a></dialog>
 </body></html>
