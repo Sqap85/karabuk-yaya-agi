@@ -4,7 +4,7 @@ const data = window.CBS;
 const mobile = matchMedia('(max-width:760px)').matches;
 if (mobile) $('layers').open = false;
 const map = L.map('map', {
-  zoomSnap: .25, minZoom: 14, maxZoom: 20, maxBounds:[[41.18,32.59],[41.222,32.65]],
+  zoomSnap: .25, minZoom: 14, maxZoom: 20, maxBounds:[[41.18,32.59],[41.222,32.68]],
   attributionControl: false, preferCanvas:true
 }).setView([41.204,32.619],16);
 L.control.attribution({prefix:false}).addAttribution(
@@ -24,8 +24,6 @@ const fmt = v => v.toLocaleString('tr-TR',{maximumFractionDigits:1});
 const lines = data.yollar;
 const normal = f=>!f.properties.yaya;
 const wide = f=>['primary','secondary','trunk'].includes(f.properties.sinif);
-layer('zone',L.geoJSON(data.tampon,{pane:'buffer',interactive:false,
-  style:{fillOpacity:.54,fillColor:'#c1e6bc',color:'#79ae77',weight:1,dashArray:'3 4'}}));
 for(const outline of [true,false]){
   L.geoJSON(lines,{pane:'streets',filter:normal,interactive:false,
     style:f=>({color:outline?'#d3d9d2':'#fffefa',weight:(wide(f)?7:4)+(outline?2:0)})}).addTo(map);
@@ -64,61 +62,96 @@ const gap=data.oneri.features[0].properties;
 const proposal=L.geoJSON(data.oneri,{pane:'proposal',style:{color:'#ba4814',weight:6,dashArray:'6 5'}});
 layer('proposal',proposal);
 const rows=data.rotalar.features;
-const modes={kisa:['En kısa rota','#305fc5'],yesil:['Yeşil rota','#087450'],oneri:['P1 senaryosu','#a64a17']};
 const route=L.layerGroup().addTo(map);
-let mode='yesil', closeup=false;
-const options=()=>rows.filter(f=>f.properties.hedef===$('target').value);
+const points=L.layerGroup();
+pane('crossings',430);
+layer('zone',points);
+let mode='yesil';
+const key=()=>$('target').value;
+const campus=()=>key()==='kampus';
+const options=()=>rows.filter(f=>f.properties.hedef===key());
+const parts=()=>data.park_ici.features.filter(f=>f.properties.hedef===key());
+const alt=()=>campus()?'yesil':'oneri';
+const scrollMap=()=>{if(mobile)$('map').scrollIntoView({block:'start'})};
 function fit(){
   map.closePopup();
-  closeup=false;
-  map.fitBounds(L.geoJSON(options()).getBounds(),{paddingTopLeft:[45,78],paddingBottomRight:[65,mobile?104:82],animate:false});
+  map.fitBounds(L.geoJSON(options()).getBounds(),{
+    paddingTopLeft:[40,84],paddingBottomRight:[40,mobile?95:80],animate:false});
 }
 function draw(){
-  route.clearLayers();
+  route.clearLayers();points.clearLayers();
   $('cards').replaceChildren();
-  const choices=options();
-  const base=choices[0].properties;
-  for (const f of choices){
+  for (const f of options()){
     const r=f.properties;
-    const [title,color]=modes[r.tur];
     const btn=document.createElement('button');
-    btn.className='card';btn.style.setProperty('--c',color);
+    btn.className='card';btn.style.setProperty('--c',r.tur==='kisa'?'#305fc5':'#087450');
     btn.setAttribute('aria-pressed',String(mode===r.tur));
-    btn.innerHTML='<b>'+title+'</b><strong>'+fmt(r.uzunluk_m)+' m</strong><span>Parka en çok 50 m &nbsp; %'+fmt(r.oran)+' · '+fmt(r.yakin_m)+' m</span>';
+    const title={kisa:'En kısa yol',yesil:'İki parkın içinden',oneri:'P1 ile park içinden'}[r.tur];
+    btn.innerHTML='<b>'+title+'</b><strong>'+fmt(r.uzunluk_m)+' m</strong><span>Park içinde '+fmt(r.park_m)+' m &nbsp; · &nbsp; %'+fmt(r.oran)+'</span>';
     btn.onclick=()=>{
-      mode=r.tur;
-      if(closeup) fit();
-      draw();
+      mode=r.tur;fit();draw();
       $('cards').querySelector('[aria-pressed=true]').focus({preventScroll:true});
-      if(mobile) $('map').scrollIntoView({block:'start'});
+      scrollMap();
     };
     $('cards').append(btn);
     if(mode!==r.tur) continue;
     const opt={pane:'route',interactive:false};
     L.geoJSON(f,{...opt,style:{color:'white',weight:9}}).addTo(route);
-    L.geoJSON(f,{...opt,style:{color,weight:5.6}}).addTo(route);
+    L.geoJSON(f,{...opt,style:{color:'#305fc5',weight:5}}).addTo(route);
     const coords=f.geometry.coordinates;
-    for(const [i,name] of [[0,'Onur Park'],[-1,r.hedef==='anneler'?'Anneler Parkı':'Millet Bahçesi']]){
-      L.circleMarker(L.GeoJSON.coordsToLatLng(coords.at(i)),{pane:'route',radius:7,weight:3,
-        color:'white',fillOpacity:1,fillColor:color,interactive:false}).addTo(route)
+    for(const [i,name] of [[0,'A'],[-1,'B']]){
+      L.circleMarker(L.GeoJSON.coordsToLatLng(coords.at(i)),{pane:'route',radius:6,weight:2,
+        color:'white',fillOpacity:1,fillColor:'#15352f',interactive:false}).addTo(route)
         .bindTooltip(name,{permanent:true,direction:i===0?'top':'bottom',offset:[0,i===0?-9:9]});
     }
-    $('result').textContent=mode==='kisa'?'Mevcut ağda mesafeyi en aza indiren rota. Sokaklarda kaldırım bilgisi eksik olabilir.':
-      mode==='yesil'?'En kısa rotadan '+fmt(r.fark_m)+' m uzun. Park yakınında '+fmt(r.yakin_m-base.yakin_m)+' m daha fazla yol var.':
-      'P1 eklenirse en kısa rota '+fmt(-r.fark_m)+' m kısalıyor. Bu bağlantı varsayımsaldır.';
+    for(const piece of parts()){
+      if(piece.properties.tur!==mode)continue;
+      L.geoJSON(piece,{pane:'route',style:{color:'#05623f',weight:7}})
+        .bindTooltip(piece.properties.ad+' · '+fmt(piece.properties.metre)+' m').addTo(route);
+    }
+    for(const pt of data.gecisler.features){
+      const p=pt.properties;
+      if(p.hedef!==key()||p.tur!==mode)continue;
+      L.circleMarker(L.GeoJSON.coordsToLatLng(pt.geometry.coordinates),{
+        pane:'crossings',radius:4.5,weight:2,color:'#07563e',fillColor:'#fff',fillOpacity:1})
+        .bindTooltip(p.ad+' · '+p.rol).addTo(points);
+    }
+    $('result').textContent=mode==='kisa'?'Bu güzergâh parkların dışında kalıyor. Diğer kartı seçerek park içinden geçen seçeneği görebilirsin.':
+      (campus()?'':'Önerilen çıkış açılırsa ')+fmt(r.fark_m)+' m ek yürüyüşle '+fmt(r.park_m)+' m park içinde yürüyebilirsin.';
   }
 }
-$('gap').textContent='Park yolunun ucu ile sokak arası '+fmt(gap.uzunluk_m)+' m. Mevcut ağda iki nokta arası '+fmt(gap.ag_m)+' m. Geçiş yerinde kontrol edilmeli.';
-$('target').onchange=()=>{fit();draw()};
-$('fit').onclick=()=>{fit();draw()};
+function selectCase(){
+  mode=alt();
+  const ends=data.odaklar.features.filter(f=>f.properties.hedef===key());
+  $('ends').textContent=ends.map(f=>f.properties.rol+' · '+f.properties.ad).join('  →  ');
+  $('proposal').parentElement.style.display=$('p1legend').style.display=campus()?'none':'flex';
+  $('zoom').hidden=campus();
+  $('tag').textContent=campus()?'KAYITLI YAYA YOLLARI':'VARSAYIMSAL ÇIKIŞ  ·  P1';
+  $('title').textContent=campus()?'Park geçişlerini incele':'Onur Park → Nilüfer Sokak';
+  $('gap').textContent=campus()?'Koyu yeşil bölümler park sınırları içinde. Yakınlaşmak için bir park seç.':
+    'Park yolunun sonunda sokağa '+fmt(gap.uzunluk_m)+' m bağlantı öneriliyor. Bu geçişin varlığı yerinde kontrol edilmeli.';
+  $('parts').replaceChildren();
+  for(const piece of parts()){
+    const btn=document.createElement('button');
+    btn.textContent=piece.properties.ad+'  ·  '+fmt(piece.properties.metre)+' m  ↗';
+    btn.onclick=()=>{
+      mode=alt();draw();scrollMap();map.closePopup();
+      const park=data.parklar.features.find(f=>f.properties.osm_id===piece.properties.park_id);
+      map.fitBounds(L.geoJSON(park).getBounds(),{padding:[52,78],animate:false});
+    };
+    $('parts').append(btn);
+  }
+  fit();draw();
+}
+$('target').onchange=()=>{selectCase();scrollMap()};
+$('fit').onclick=fit;
 $('zoom').onclick=()=>{
-  $('proposal').checked=true;proposal.addTo(map);
-  if(mobile) $('map').scrollIntoView({block:'start'});
-  mode='oneri';draw();closeup=true;
+  $('proposal').checked=true;proposal.addTo(map);scrollMap();
+  mode='oneri';draw();
   map.setView(proposal.getBounds().getCenter(),20,{animate:false});
   proposal.bindPopup('P1 · '+fmt(gap.uzunluk_m)+' m<br>Öneri, saha kontrolü gerekli.').openPopup();
 };
-$('source').textContent='Veri tarihi '+data.tarih.split('-').reverse().join('.')+' · © OpenStreetMap katkıcıları. Altlık, seçilen yol ve park kayıtlarından oluşturuldu.';
+$('source').textContent='Veri tarihi '+data.tarih.split('-').reverse().join('.')+' · © OpenStreetMap katkıcıları.';
 $('info').onclick=()=>$('modal').showModal();
 map.on('zoomstart',()=>map.closePopup());
-fit();draw();labelRoads();
+selectCase();labelRoads();

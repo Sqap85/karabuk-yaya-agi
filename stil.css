@@ -54,3 +54,12 @@ h1,select{display:inline;font-size:21px}h1{margin-right:6px}.eyebrow{margin-bott
 #map .leaflet-tooltip{font-size:11px;padding:4px}
 .card{padding:10px}.detail{min-height:0}.card span{font-size:12px}
 }
+#ends{font-size:13px;line-height:1.65;margin:14px 0;color:#395a52}
+#parts{display:grid;gap:7px;margin-bottom:12px}
+#parts button{padding:9px 13px;border-radius:8px;background:#e5f2e8;color:#125239;text-align:left;font-weight:600}
+#parts button:hover{background:#cde7d6}
+.legend span:first-child i{background:#05623f;height:5px}
+.legend span:nth-child(2) i{border-top:4px solid #305fc5}
+h1{font-size:25px;margin-bottom:6px}select{font-size:21px}
+#tag{color:#447568}
+@media(max-width:760px){h1{display:block;font-size:20px;margin-top:5px}select{font-size:18px}#ends{margin:8px 0}.legend{font-size:10px}}

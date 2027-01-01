@@ -7,37 +7,37 @@
 <script defer src="vendor/dist/leaflet.js"></script><script defer src="katmanlar.js"></script><script defer src="harita.js"></script>
 </head>
 <body>
-<header><div class="logo"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#d4f493"/><path d="M11 28c-3-11 3-17 19-19 0 14-6 21-15 19m-6 4 14-15" stroke="#14463c" stroke-width="2.4" stroke-linecap="round"/></svg><div>Yeşil Yaya Ağı<small>KARABÜK &nbsp; / &nbsp; KENT MERKEZİ</small></div></div>
+<header><div class="logo"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#d4f493"/><path d="M11 28c-3-11 3-17 19-19 0 14-6 21-15 19m-6 4 14-15" stroke="#14463c" stroke-width="2.4" stroke-linecap="round"/></svg><div>Yeşil Yaya Ağı<small>KARABÜK &nbsp; / &nbsp; YAYA ROTALARI</small></div></div>
 <nav><button id="info">Yöntem</button><a href="https://github.com/Sqap85/karabuk-yaya-agi" target="_blank" rel="noopener">GitHub ↗</a></nav></header>
 <main>
 <aside>
-<div class="eyebrow">ROTA KARŞILAŞTIRMASI</div>
-<h1>Onur Park’tan</h1>
-<label for="target" class="sr">Varış noktası</label>
-<select id="target"><option value="anneler">Anneler Parkı’na</option><option value="millet">Millet Bahçesi’ne</option></select>
-<p class="hint">Haritada görmek için bir rota seçin.</p>
+<div class="eyebrow">KARABÜK &nbsp; / &nbsp; İKİ ÖRNEK YÜRÜYÜŞ</div>
+<h1>Park içinden yürüyüş</h1>
+<label for="target" class="sr">Yürüyüş bölgesi</label>
+<select id="target"><option value="kampus">KBÜ çevresi</option><option value="onur">Onur Park çevresi</option></select>
+<p id="ends"></p>
 <div id="cards"></div>
 <p class="detail" id="result" aria-live="polite"></p>
-<section><div class="eyebrow">BAĞLANTI ÖNERİSİ &nbsp; · &nbsp; P1</div>
-<h2>Nilüfer Sokak</h2><p id="gap"></p><button id="zoom">Bağlantıyı incele &nbsp; ⌖</button></section>
-<footer>Saha doğrulaması yapılmadı. Rotalar planlama amaçlıdır.</footer>
+<section><div class="eyebrow" id="tag"></div><h2 id="title"></h2>
+<p id="gap"></p><div id="parts"></div><button id="zoom">P1 bağlantısını incele &nbsp; ⌖</button></section>
+<footer>Planlama çalışmasıdır. Park girişleri, kampüs erişimi, gölge ve güvenlik sahada doğrulanmadı.</footer>
 </aside>
 <div class="mapbox">
 <div id="map" aria-label="Karabük parkları ve seçilen rota"></div>
 <div class="tools"><button id="fit">Tüm rota</button><details open id="layers"><summary>Katmanlar</summary>
 <label><input type="checkbox" checked id="parks">Parklar</label>
-<label><input type="checkbox" checked id="zone">50 m çevre</label>
+<label><input type="checkbox" checked id="zone">Giriş ve çıkış</label>
 <label><input type="checkbox" checked id="walk">Yaya yolları</label>
 <label><input type="checkbox" checked id="proposal">P1 önerisi</label>
 </details></div>
-<div class="legend"><span><i></i>Park</span><span><i></i>Yaya yolu</span><span><i></i>Öneri</span></div>
+<div class="legend"><span><i></i>Park içi</span><span><i></i>Diğer kesim</span><span id="p1legend"><i></i>Öneri</span></div>
 </div>
 </main>
 <dialog id="modal"><form method="dialog"><button aria-label="Kapat">×</button></form>
 <h2>Rotalar nasıl hesaplandı?</h2>
-<p>İki hedef için hesaplar önceden yapıldı. Uç noktalar parkların yakınındaki yol düğümleridir. Girişler ve kaldırım sürekliliği sahada doğrulanmadı.</p>
-<p><b>En kısa</b> seçeneği ağdaki toplam metreyi en aza indirir. Ağda sokaklar ve merdivenler de bulunur.</p>
-<p><b>Yeşil rota</b> parka en çok 50 m uzaklıktaki kısımların maliyetini %45, yaya yolu ve yaya caddelerinin maliyetini %20 azaltır. Bu tercihler model varsayımıdır. Park yakınlığı gölgeyi veya güvenliği ölçmez.</p>
-<p><b>P1 senaryosu</b> Onur Park ile Nilüfer Sokak arasına tek varsayımsal bağlantı ekleyip en kısa yolu yeniden hesaplar. Önce geçiş, kot farkı ve mülkiyet yerinde kontrol edilmelidir.</p>
+<p>Her örnekte A ve B parkların dışındadır. Aynı iki nokta arasında en kısa yürüyüş ile park içini tercih eden seçeneği karşılaştırıyoruz.</p>
+<p><b>Park içi mesafe</b> yalnızca park sınırı içinde kalan yaya yolu ve patika parçalarının toplamıdır. Beyaz noktalar rota ile park sınırının kesişimlerini gösterir. Bunlar doğrulanmış kapılar değildir.</p>
+<p><b>Rota seçimi.</b> Dijkstra algoritması önce metreyi, sonra park içindeki her metreyi 0,35 sayan tercih maliyetini en aza indirir. Kartlarda gerçek geometrik uzunluklar gösterilir.</p>
+<p><b>KBÜ çevresi</b> kayıtlı yolları kullanır. Batı ve Doğu parkı, isimsiz iki alan için konum etiketleridir. <b>Onur Park</b> örneğinde turuncu P1 çıkışı varsayımsaldır. Erişim, eğim, ağaç örtüsü ve çevre kalitesi yerinde araştırılmalıdır.</p>
 <p id="source"></p><a href="belgeler/rapor.pdf">Haritalı raporu aç (PDF)</a></dialog>
 </body></html>

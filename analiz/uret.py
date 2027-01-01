@@ -10,10 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "veri"
 to_m = Transformer.from_crs(4326, 32636, always_xy=True).transform
 to_ll = Transformer.from_crs(32636, 4326, always_xy=True).transform
-START, STREET = 13906592468, 6446159319
-TARGETS = {"anneler": 13688158519, "millet": 6446590491}
-PARKS = {1442083300: START, 1493860048: TARGETS["anneler"], 375674482: TARGETS["millet"]}
-WALK = {"footway", "pedestrian"}
+TIP, STREET = 13906592468, 6446159319
+CASES = {
+    "kampus": (5362110690, 9122951268, "Batı yaya yolu", "Doğu servis yolu"),
+    "onur": (6446159351, 6446159299, "Hastane çevresi", "Nilüfer Sokak"),
+}
+FOCUS = {555822421: "Batı parkı", 555822428: "Doğu parkı", 1442083300: "Onur Park"}
+WALK = {"footway", "pedestrian", "path"}
 ALLOWED = WALK | {"steps", "living_street", "path", "service", "residential",
                   "unclassified", "tertiary", "tertiary_link", "secondary", "primary"}
 BLOCK = {"no", "private", "restricted", "customers"}
@@ -22,7 +25,7 @@ assert not raw.get("remark"), raw.get("remark")
 nodes = {n["id"]: n for n in raw["elements"] if n["type"] == "node"}
 xy = {i: to_m(n["lon"], n["lat"]) for i, n in nodes.items()}
 ways = [w for w in raw["elements"] if w["type"] == "way"]
-layers = {k: [] for k in ("parklar", "yollar", "odaklar", "oneri", "rotalar", "tampon")}
+layers = {k: [] for k in ("parklar", "yollar", "odaklar", "oneri", "rotalar", "park_ici", "gecisler")}
 
 def add(layer, geom, **props):
     assert geom.is_valid and not geom.is_empty
@@ -41,18 +44,13 @@ for w in ways:
     p = Polygon([xy[i] for i in ids])
     parks[w["id"]] = p
     add("parklar", p, osm_id=w["id"], ad=t.get("name", "İsimsiz park"), alan_m2=round(p.area))
-    if w["id"] in PARKS:
-        n = PARKS[w["id"]]
-        assert p.distance(Point(xy[n])) < 10
-        add("odaklar", Point(xy[n]), dugum=n, park_id=w["id"], ad=t["name"],
-            uzaklik_m=round(p.distance(Point(xy[n])), 1))
+for case, (start, end, a, b) in CASES.items():
+    for n, ad, role in [(start, a, "A"), (end, b, "B")]:
+        assert not any(p.covers(Point(xy[n])) for p in parks.values())
+        add("odaklar", Point(xy[n]), dugum=n, ad=ad, rol=role, hedef=case)
 green = unary_union(list(parks.values()))
-zone = green.buffer(50)
-zone100 = green.buffer(100)
-add("tampon", zone, mesafe_m=50)
 g = nx.Graph()
-# Ağ tüm sorgudan, yalnız görselleştirme için yol katmanı pilot çevresinden.
-window = transform(box(32.602, 41.190, 32.639, 41.214), to_m, interleaved=False)
+window = transform(box(32.602, 41.190, 32.668, 41.216), to_m, interleaved=False)
 for w in ways:
     t = w.get("tags", {})
     h = t.get("highway")
@@ -71,43 +69,58 @@ for w in ways:
             continue
         seg = LineString([xy[a], xy[b]])
         m = seg.length
-        near = seg.intersection(zone).length
-        cost = (m - .45 * near) * (.8 if h in WALK else 1)
+        # Sadece parkın içinde kalan yaya yolu ve patika parçasını ödüllendir.
+        inside = seg.intersection(green).difference(green.boundary).length if h in WALK else 0
+        cost = m - .65 * inside
         if not g.has_edge(a, b) or g[a][b]["cost"] > cost:
-            g.add_edge(a, b, m=m, cost=cost, road=w["id"])
+            g.add_edge(a, b, m=m, cost=cost, road=w["id"], inside=inside)
 
-# Tek, elle seçilmiş sınama. İki nokta arasında gerçek geçiş varsayılmaz.
-gap = LineString([xy[START], xy[STREET]])
-assert g.degree(START) == 1 and not g.has_edge(START, STREET) and gap.length < 15
+gap = LineString([xy[TIP], xy[STREET]])
+assert g.degree(TIP) == 1 and not g.has_edge(TIP, STREET) and gap.length < 15
 assert any(e["road"] == 687627594 for e in g[STREET].values())
-detour = nx.shortest_path_length(g, START, STREET, weight="m")
+detour = nx.shortest_path_length(g, TIP, STREET, weight="m")
 trial = g.copy()
-trial.add_edge(START, STREET, m=gap.length, road="P1")
-add("oneri", gap, kod="P1", bas=START, son=STREET, uzunluk_m=round(gap.length, 2),
+trial.add_edge(TIP, STREET, m=gap.length, cost=gap.length, inside=0, road="P1")
+add("oneri", gap, kod="P1", bas=TIP, son=STREET, uzunluk_m=round(gap.length, 2),
     ag_m=round(detour, 2), durum="Varsayım • saha kontrolü gerekli")
-print("Park / düğüm / kenar", len(parks), len(g), g.size(), "P1", gap.length, detour)
 
-for key, end in TARGETS.items():
-    for mode, graph, weight in [("kisa", g, "m"), ("yesil", g, "cost"), ("oneri", trial, "m")]:
-        path = nx.dijkstra_path(graph, START, end, weight=weight)
+for case, (start, end, _, _) in CASES.items():
+    current = nx.dijkstra_path(g, start, end, weight="cost")
+    if case == "onur":
+        assert nx.path_weight(g, current, "inside") < .01
+    alternatives = [("kisa", g, "m"), ("yesil", g, "cost") if case == "kampus"
+                    else ("oneri", trial, "cost")]
+    for mode, graph, weight in alternatives:
+        path = nx.dijkstra_path(graph, start, end, weight=weight)
         route = LineString([xy[i] for i in path])
         length = route.length
+        assert route.is_simple and window.contains(route)
         assert abs(length - nx.path_weight(graph, path, "m")) < .001
-        assert length >= Point(xy[START]).distance(Point(xy[end])) - .001
-        assert all(window.contains(Point(xy[n])) for n in path)
+        uses_p1 = any(graph[a][b]["road"] == "P1" for a,b in zip(path, path[1:]))
+        assert uses_p1 == (mode == "oneri")
         if mode == "kisa":
             baseline = length
-        if mode == "oneri":
-            assert length <= baseline + .001
-        if mode == "yesil":
-            assert length >= baseline - .001
-        near = route.intersection(zone).length
-        near100 = route.intersection(zone100).length
-        assert 0 <= near <= near100 + 1e-5 <= length + .001
-        props = dict(hedef=key, tur=mode, bas=START, son=end, uzunluk_m=round(length, 1),
-                     yakin_m=round(near, 1), oran=round(100*near/length, 1),
-                     oran100=round(100*near100/length, 1), fark_m=round(length-baseline, 1),
-                     p1=STREET in path and path[1] == STREET)
+        # Bu iki örnekte tüm park kesişimlerinin yaya çizgisi olduğunu ayrıca doğrula.
+        inside = nx.path_weight(graph, path, "inside")
+        assert abs(inside - route.intersection(green).length) < .01
+        count = 0
+        for pid, park in parks.items():
+            part = route.intersection(park)
+            if part.length < .01:
+                continue
+            assert part.geom_type == "LineString" and pid in FOCUS
+            endpoints = sorted([Point(part.coords[0]), Point(part.coords[-1])],key=route.project)
+            assert endpoints[0].distance(endpoints[1]) > 1
+            assert all(park.boundary.distance(pt) < .01 for pt in endpoints)
+            attrs = dict(hedef=case, tur=mode, park_id=pid, ad=FOCUS[pid])
+            add("park_ici", part, **attrs, metre=round(part.length,1))
+            for pt, role in zip(endpoints, ["Giriş","Çıkış"]):
+                add("gecisler", pt, **attrs, rol=role, sira_m=round(route.project(pt),1))
+            count += 1
+        assert count == {"kisa":0, "yesil":2, "oneri":1}[mode]
+        props = dict(hedef=case, tur=mode, bas=start, son=end, uzunluk_m=round(length,1),
+                     park_m=round(inside,1), oran=round(100*inside/length,1),
+                     fark_m=round(length-baseline,1), park_sayisi=count, p1=uses_p1)
         print(props)
         add("rotalar", route, **props)
 

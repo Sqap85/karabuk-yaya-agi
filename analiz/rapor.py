@@ -72,10 +72,14 @@ def plot(x,y,w,h,center,height,selected=(),detail=False):
         if not p['yaya']:line(geom,'#c4cfc9',3 if detail else 1.8)
     for geom,p in roads:
         if p['yaya'] and p['aday']:line(geom,'#4785a3',2 if detail else 1.2,dash=True)
-    colors=dict(kisa=blue,yesil=green,oneri=rust)
+    colors=dict(kisa=blue,yesil=blue,oneri=blue)
     for geom,p in routes:
         if (p['hedef'],p['tur']) not in selected:continue
-        line(geom,colors[p['tur']],2.7,dash=p['tur']=='oneri')
+        line(geom,colors[p['tur']],2.7)
+        for seg,info in features('park_ici'):
+            if (info['hedef'],info['tur']) in selected:
+                line(seg,green,4)
+        if p['p1']:line(gap,rust,3,dash=True)
         for pt in [geom.coords[0],geom.coords[-1]]:
             c.circle(*point(*pt),4,stroke=0,fill=1)
     if detail:
@@ -85,8 +89,8 @@ def plot(x,y,w,h,center,height,selected=(),detail=False):
         for geom,p in features('odaklar'):
             a,b=point(geom.x,geom.y)
             if x+22<a<x+w-22 and y+20<H-b<y+h-20:
-                label=p['ad'].replace('Karabük Millet Bahçesi ve Kent Meydanı','Millet Bahçesi')
-                a=max(x+5,min(a+7,x+w-84))
+                label=p['rol']
+                a=max(x+5,min(a+7,x+w-15))
                 rect(a-2,H-b-10,fonts.stringWidth(label,'B',8)+5,14,'#ffffff')
                 text(a,H-b,label,8,ink,True)
     c.restoreState()
@@ -95,42 +99,41 @@ def plot(x,y,w,h,center,height,selected=(),detail=False):
     rect(x+14,y+h-11,unit*scale,1.5,ink);text(x+14,y+h-14,f'{unit} m',7)
     text(x+w-31,y+18,'K ↑',9,ink,True)
 
-page(1,'Parklar günlük rotayı nasıl değiştirir?','Karabük merkezinde Onur Park’tan Anneler Parkı ve Millet Bahçesi çevresine iki örnek yolculuk incelendi. Odaklar, parklara en fazla 10 m uzaklıktaki seçilmiş ağ düğümleridir.')
-plot(38,147,519,350,tr(32.6206,41.20225),1460)
-text(48,517,'■  Park poligonu',9,green,True);text(185,517,'┄  Yaya yolu ve merdiven',9,blue,True)
-text(384,517,'━  Diğer yollar',9,gray,True)
-text(38,555,'Çalışma alanı ve veri',15,ink,True)
-para(580,'OpenStreetMap sorgusundaki altı kapalı park poligonu yakınlık hesabına girdi. Adı bulunan üç park, iki yolculuğun odakları olarak seçildi. Bahçeler ve ağaç örtüsü park hesabına katılmadı. Yol çizgileri sokak eksenlerini de içerir. Her birinde kaldırım olduğu varsayılamaz.')
-text(38,656,'İş akışı',15,ink,True)
-para(679,'Overpass → etiket ve erişim süzgeci → metreye dönüşüm (UTM 36N) → ortak düğümlerden ağ → birleşik 50 m tampon → Dijkstra → P1 deneyi → GeoJSON ve Leaflet haritası.')
-para(732,'Sınır • Çalışma bir masa başı ön değerlendirmesidir. Geçiş hakkı, güvenlik, gölge, eğim ve kaldırım sürekliliği sahada ölçülmedi.')
+page(1,'Günlük yürüyüşte iki parkın içinden','Karabük Üniversitesi çevresinde batıdaki yaya yolundan (A) doğudaki servis yoluna (B) giderken ne kadar yol parkların içinde yürünebilir? İki nokta da park sınırlarının dışındadır.')
+plot(38,148,519,360,tr(32.65642,41.20977),317,[('kampus','yesil')])
+text(42,531,'━  Park içi yaya yolu',9,green,True);text(214,531,'━  Rotanın kalan kısmı',9,blue,True)
+text(414,531,'┄  Diğer yaya yolları',9,gray,True)
+text(38,571,'79 m ek yürüyüşle iki park geçişi',15,ink,True)
+para(596,'En kısa yol 608,5 m ve tamamı parkların dışında. Park içini tercih eden yol 687,5 m. Bu yolun 273,4 metresi (%39,8) park sınırları içinde. İki park arasındaki kesimde ağ, karşıya geçmek için kuzeydeki bağlantıyı kullanıyor.')
+text(38,674,'Saha kontrolü gerekli',14,ink,True)
+para(699,'Haritadaki giriş ve çıkışlar, rota çizgisinin park sınırlarını kestiği noktalardır. Gerçek kapılar, kampüs izinleri, kaldırımlar ve yol geçişleri yerinde doğrulanmadı. Gölge ve çevrenin görsel niteliği ölçülmedi. Bu harita bir planlama örneğidir.')
 c.showPage()
-page(2,'Mesafe ve park yakınlığı','Renkli çizgiler Onur Park ile Anneler Parkı arasındaki iki seçeneği gösterir. Noktalar değişmez. Yeşil seçenekte tercih maliyeti değişir. Uzunluklar her iki durumda da metredir.')
-for i,(mode,title,col) in enumerate([('kisa','01   En kısa yol',blue),('yesil','02   Yeşil rota',green)]):
+page(2,'Aynı yolculuk, iki seçenek','A ve B sabit tutuldu. Dijkstra algoritması ilkinde yol uzunluğunu, ikincisinde park içinde yürümeyi teşvik eden maliyeti en aza indirdi.')
+for i,(mode,title,col) in enumerate([('kisa','01   En kısa yol',blue),('yesil','02   Parkların içinden',green)]):
     x=38+i*266
-    text(x,163,title,12,col,True)
-    plot(x,178,253,255,tr(32.6194,41.20435),790,[('anneler',mode)])
-text(38,460,'İki hedef için sonuçlar',14,ink,True)
-for i,row in enumerate([['Hedef','Seçenek','Uzunluk','Park yakınında','Pay']]+[
-    ['Anneler Parkı' if p['hedef']=='anneler' else 'Millet Bahçesi',
-     dict(kisa='En kısa',yesil='Yeşil',oneri='P1 eklenirse')[p['tur']],
-     str(p['uzunluk_m']).replace('.',',')+' m',str(p['yakin_m']).replace('.',',')+' m',
+    text(x,158,title,12,col,True)
+    plot(x,176,253,270,tr(32.65642,41.20931),418,[('kampus',mode)])
+for i,row in enumerate([['Örnek','Seçenek','Uzunluk','Park içinde','Pay']]+[
+    ['KBÜ çevresi' if p['hedef']=='kampus' else 'Onur Park',
+     dict(kisa='En kısa',yesil='İki park',oneri='P1 önerisi')[p['tur']],
+     str(p['uzunluk_m']).replace('.',',')+' m',str(p['park_m']).replace('.',',')+' m',
      '%'+str(p['oran']).replace('.',',')] for _,p in routes]):
-    y=475+22*i
+    y=462+22*i
     rect(38,y,519,22,ink if not i else ('#edf4ef' if i%2 else '#f8faf8'))
     for x,s in zip([46,168,275,368,496],row):text(x,y+15,s,9,'#ffffff' if not i else ink,not i)
-para(653,'Park yakınlığı, birleşik 50 m tampon içinde kalan rota uzunluğunun toplam uzunluğa oranıdır. Yeşil maliyet, kenar uzunluğundan tampon içindeki kısmın %45’i çıkarılarak bulunur. Yaya yolu ve yaya caddesinde sonuç 0,8 ile çarpılır. Katsayılar örnek tercihlerdir.')
-para(724,'Anneler Parkı için 48,4 m ek yürüyüşle park çevresindeki mesafe 131,9 m artıyor. Aynı yeşil rotada eşik 100 m alınırsa pay %33,2’den %65,2’ye çıkıyor. Eşik seçimi sonucu etkiler.')
+text(38,606,'Hesap nasıl yapıldı?',14,ink,True)
+para(630,'OpenStreetMap → erişim süzgeci → UTM 36N → yol ağı → yaya çizgisi ile park poligonunun kesişimi → rota seçimi → aynı uçlar için karşılaştırma.')
+para(682,'Park içinde kalan yaya yolu veya patikanın her metresi tercihte 0,35 birim, diğer kesimlerin her metresi 1 birim sayıldı. Katsayı bir senaryo tercihidir. Tabloda geometrik uzunluklar verildi. Park içi payı, park içindeki yaya yolu uzunluğunun toplam rota uzunluğuna oranıdır.')
 c.showPage()
-page(3,'Nilüfer Sokak bağlantısı','P1, Onur Park’taki yaya yolu ucunu yakındaki sokak düğümüne bağlayan bir sınamadır. Kesikli turuncu çizgi yalnızca öneri katmanında bulunur.')
-plot(38,153,519,224,(gap.centroid.x,gap.centroid.y),73,detail=True)
-text(44,397,'┄  P1 önerisi',9,rust,True);text(184,397,'┄  Yaya yolu',9,blue,True);text(350,397,'━  Sokak ekseni',9,gray,True)
-text(38,441,'Önce yerinde kontrol',14,ink,True)
-para(465,'İki düğüm kuş uçuşu 10,3 m, mevcut ağda 121,4 m uzakta. Fark eksik haritalamadan kaynaklanabilir. Geçiş zaten varsa kayıt düzeltilir. Yoksa kot, duvar, mülkiyet, kaldırım ve karşıya geçiş koşulları incelenmeden yapım kararı verilmez.')
-text(38,532,'Senaryo ne gösteriyor?',14,ink,True)
-para(556,'P1 eklenince Anneler Parkı rotası yaklaşık 38 m, Millet Bahçesi rotası yaklaşık 87 m kısalıyor. İkinci rotada park yakınlığı %38,4’ten %33,9’a geriliyor. Hangi seçeneğin tercih edileceği planlama hedefine bağlı.')
-text(38,625,'Kentsel yeşil alan yönetimi',14,ink,True)
-para(649,'Belediye, her yıl aynı mevsimde ağaç taç örtüsünü ve park sınırlarını güncelleyebilir. Örtü kaybını yaya güzergâhlarıyla çakıştırıp gölge eksikliği görülen kesimleri yerinde inceleyebilir. Bu senaryo için henüz ağaç verisi toplanmadı.')
-para(726,'Veri, yöntem, QGIS adımları ve kaynaklar  →  github.com/Sqap85/karabuk-yaya-agi')
+page(3,'Onur Park’a ikinci çıkış önerisi','Hastane çevresinden Nilüfer Sokak’a giderken park yolu tek uçta kalıyor. P1, park yolunu sokağa bağlama fikrini mevcut ağın kopyasında sınar.')
+plot(38,150,250,260,tr(32.61925,41.2074),265,[('onur','oneri')])
+plot(303,150,254,260,(gap.centroid.x,gap.centroid.y),73,detail=True)
+text(40,431,'━  Park içi bölüm',9,green,True);text(307,431,'┄  P1 önerisi  ·  10,3 m',9,rust,True)
+text(38,472,'Neden yeni bir çıkış?',14,ink,True)
+para(496,'Mevcut en kısa yol 275 m. P1 mümkünse park içinden geçen seçenek 300,6 m olur. 25,6 m ek yürüyüşle Onur Park içinde 58,1 m yol alınır. Önerilen bağlantı park içi metreye eklenmedi.')
+para(553,'Açıklık eksik haritalamadan kaynaklanabilir. Önce geçişin mevcut olup olmadığı araştırılmalı. Yoksa kot, duvar, mülkiyet, kaldırım ve taşıt etkileşimi kontrol edilmelidir.')
+text(38,622,'Daha keyifli yürüyüş için bir sonraki adım',14,ink,True)
+para(646,'Belediye, yol boyunca ağaç gölgesini aynı mevsim ve saatlerde ölçebilir. Kullanıcıların manzara ve konfor değerlendirmeleriyle birlikte bu veriler, iki park arasındaki sokaklarda ağaçlandırma ve bakım önceliklerini belirlemeye yardımcı olabilir.')
+para(731,'Veri, yöntem, QGIS adımları ve kaynaklar  →  github.com/Sqap85/karabuk-yaya-agi')
 c.linkURL('https://github.com/Sqap85/karabuk-yaya-agi',(36,99,541,130))
 c.save()
