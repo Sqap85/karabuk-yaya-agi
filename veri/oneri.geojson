@@ -1,0 +1,1 @@
+{"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"kod": "P1", "bas": 13906592468, "son": 6446159319, "uzunluk_m": 10.27, "ag_m": 121.42, "durum": "Varsayım • saha kontrolü gerekli"}, "geometry": {"type": "LineString", "coordinates": [[32.6198356, 41.206710599999994], [32.6197666, 41.2066342]]}}]}

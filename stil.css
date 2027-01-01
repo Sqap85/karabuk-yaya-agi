@@ -1,0 +1,56 @@
+*{box-sizing:border-box}
+:root{--ink:#103e35;--muted:#526a63;--line:#dce5e1}
+body{margin:0;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#fdfefb}
+button,select,a{font:inherit;color:inherit;cursor:pointer}button{border:0;background:none;padding:0}
+header,nav,.logo,main,.legend,.legend span,.tools{display:flex;align-items:center}
+header{background:#103e35;color:white;height:78px;justify-content:space-between;padding:0 30px}
+.logo{gap:13px;font-size:21px;font-weight:700;letter-spacing:-.6px}
+small,.eyebrow{display:block;font-size:10.5px;font-weight:700;letter-spacing:1.65px}
+small{color:#cce3c9;font-size:9px}
+nav{gap:26px;font-size:14px}nav a{text-decoration:none;border:1px solid #749389;padding:8px 14px;border-radius:9px}
+main{align-items:stretch;height:calc(100dvh - 78px)}
+aside{width:385px;padding:27px 28px 14px;overflow:auto;border-right:1px solid #c8d1cc}
+.eyebrow{color:#447568}h1,select{font-size:29px;line-height:1.22;font-weight:700;letter-spacing:-1px}
+h1{margin:12px 0 2px}select{color:#097956;border:0;background:transparent;max-width:100%;border-bottom:2px dotted #8ebda9;border-radius:0;padding:0 8px 3px 0}
+p{margin:8px 0 14px}.hint,footer{color:var(--muted);font-size:13px}
+.hint{margin:17px 0 10px}
+#cards{display:grid;gap:8px}
+.card{border:1px solid var(--line);border-radius:13px;display:grid;grid-template-columns:auto 1fr auto;text-align:left;align-items:center;gap:3px 11px;padding:13px;background:white}
+.card:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.card span{grid-column:2/-1;color:var(--muted);font-size:13px}
+.card strong{font-size:17px}
+.card[aria-pressed=true],.card:hover{border-color:var(--c);box-shadow:inset 0 0 0 .6px var(--c);background:color-mix(in srgb,var(--c) 5%,white)}
+.detail{font-size:14px;margin:16px 0 21px;min-height:41px}
+section{border-top:1px solid var(--line);padding-top:18px;font-size:14px}
+section .eyebrow{color:#9d4a16}h2{font-size:20px;margin:6px 0 0}
+#zoom{background:#154c41;color:white;padding:10px 16px;font-weight:600;border-radius:9px}
+footer{margin-top:20px;font-size:12px}
+.mapbox{position:relative;flex:1;min-width:0;isolation:isolate}
+#map{position:absolute;inset:0;background:#edf0ea;font-family:inherit;z-index:0}
+.legend,.tools button,details{background:white;border-radius:11px;box-shadow:0 2px 12px #163a2920;padding:11px 14px;font-size:13px}
+.tools,.legend{position:absolute;right:18px;gap:10px}
+.tools{top:18px;align-items:flex-start;font-weight:600}
+summary,details label{cursor:pointer}
+details label{display:flex;align-items:center;gap:6px;font-weight:400;margin-top:9px}
+input{accent-color:#177f61}
+.legend{bottom:32px;gap:16px;pointer-events:none}
+.legend i{display:block;width:14px;height:10px;background:#85c58a;margin-right:5px;border-radius:2px}
+.legend span:nth-child(2) i{height:0;border-top:3px dashed #488bab}
+.legend span:last-child i{height:0;border-top:3px dashed #bc501a}
+#map .leaflet-control-zoom{margin:18px;border:0;box-shadow:0 2px 12px #163a2920}
+#map .leaflet-control-scale{margin:0 0 22px 12px}
+#map .leaflet-tooltip{box-shadow:0 2px 8px #19332920;border:0;color:var(--ink);font-weight:bold;font-size:13px;border-radius:6px;padding:5px 9px}
+#map .road-label{font-size:11px;background:none;box-shadow:none;color:#657269;text-shadow:0 0 4px white,0 0 3px white;padding:0;font-weight:500}
+dialog{border:0;border-radius:16px;padding:28px;color:var(--ink);max-width:min(490px,92vw)}
+dialog button{float:right;font-size:24px}dialog::backdrop{background:#092e2980}
+.sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+@media(max-width:760px){
+header{height:65px;padding:0 14px}.logo{font-size:16px;gap:8px}.logo svg{width:30px}small{font-size:8px;letter-spacing:1px}nav{font-size:12px;gap:12px}nav a{padding:6px 8px}
+main{height:auto;display:flex;flex-direction:column}.mapbox{order:-1;flex:none;height:47dvh;min-height:330px}
+aside{width:100%;border:0;padding:18px;overflow:visible}
+h1,select{display:inline;font-size:21px}h1{margin-right:6px}.eyebrow{margin-bottom:6px}
+.hint{margin:10px 0}.tools{right:9px;top:9px;gap:5px}.tools button,details,.legend{font-size:12px;padding:8px}
+.legend{bottom:22px;right:8px;gap:8px}#map .leaflet-control-zoom{margin:9px}
+#map .leaflet-tooltip{font-size:11px;padding:4px}
+.card{padding:10px}.detail{min-height:0}.card span{font-size:12px}
+}
